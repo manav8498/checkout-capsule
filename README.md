@@ -2,17 +2,20 @@
 
 **Carry a Git checkout across an air gap in one file.** Checkout Capsule packages a commit, the Git history behind it, every recursively pinned submodule, and the Git LFS bytes used at those pins. It performs a fresh offline checkout before releasing the file.
 
-A Git bundle transfers a repository's Git objects. A project that uses submodules and Git LFS can need several more repositories and external blobs before it actually opens. A capsule is designed for teams handing off firmware, games, research code, or other repositories to a machine without access to the original servers. [Why we built it](docs/research.md)
+## Quick install
 
-## Quick start
+[Download the v0.1.0 wheel](https://github.com/manav8498/checkout-capsule/releases/download/v0.1.0/checkout_capsule-0.1.0-py3-none-any.whl) · [Release notes](https://github.com/manav8498/checkout-capsule/releases/tag/v0.1.0)
 
-On macOS or Linux, install Python 3.11+, Git 2.42+, and Git LFS 3.x if the checkout uses LFS.
+On macOS or Linux, use Python 3.11+ and Git 2.42+. Install Git LFS 3.x if your checkout uses LFS.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install .
+python -m pip install --no-deps https://github.com/manav8498/checkout-capsule/releases/download/v0.1.0/checkout_capsule-0.1.0-py3-none-any.whl
+checkout-capsule --version
 ```
+
+## Quick start
 
 Pack a prepared local checkout, then move the resulting file to the receiving machine.
 
@@ -25,7 +28,7 @@ checkout-capsule unpack project.capsule ./restored-project
 
 The restored repository has a detached `HEAD` at the selected commit and a local `capsule` branch pointing to the same commit. Submodule working trees are already initialized at their recorded commits. To bind the restore to a commit ID received through a trusted channel, add `--expect-commit FULL_COMMIT_ID` to `verify` or `unpack`.
 
-Run a small, repeatable demo with nested submodules and real binary data after installing the CLI and Git LFS.
+From a Checkout Capsule source checkout, run the demo with nested submodules and binary data after installing the CLI and Git LFS.
 
 ```sh
 python3 examples/demo.py
@@ -44,7 +47,7 @@ checkout-capsule pack project project.capsule
 
 For another commit or tag, use `--ref REF`. Prepare a local checkout at that pin when its submodules or LFS assets differ from your current checkout. For a shallow source with missing history, fetch the full history in the relevant repository before packing. A missing pin or LFS object is reported with its path and object ID.
 
-To install the tool on a disconnected machine, build a wheel on the connected machine. Transfer the wheel with the capsule and install it with `pip --no-index`.
+To install on a disconnected machine, transfer the published wheel with the capsule and install it with `pip --no-index`. You can also build the wheel on a connected machine.
 
 ```sh
 python3 -m pip wheel --no-deps --wheel-dir dist .
@@ -60,6 +63,10 @@ python3 -m pip install --no-index ./checkout_capsule-0.1.0-py3-none-any.whl
 
 On a connected machine, `pip wheel` may download the build backend. The CLI has zero Python runtime dependencies. The receiving machine needs its own Git and, for LFS capsules, Git LFS binaries.
 
+## Why Checkout Capsule
+
+A Git bundle transfers a repository's Git objects. A project that uses submodules and Git LFS can need several more repositories and external blobs before it actually opens. A capsule is designed for teams handing off firmware, games, research code, or other repositories to a machine without access to the original servers. [Why we built it](docs/research.md)
+
 ## What the proof covers
 
 | Command | Result |
@@ -74,6 +81,8 @@ The transfer scope is one committed Git snapshot, its exact dependency pins, and
 Capsules contain repository data in plaintext, including the selected ancestry. Authenticity requires an independently trusted commit ID or a separately authenticated capsule digest. Packing and verification need temporary space for a working checkout, the Git imports, and LFS staging. Publishing uses same-filesystem atomic operations and requires a filesystem that supports them.
 
 ## Development
+
+Run `python3 -m pip install .` in an activated virtual environment to install from source.
 
 ```sh
 python3 -m unittest discover -s tests -v
