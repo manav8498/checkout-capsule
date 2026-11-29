@@ -1,5 +1,7 @@
 # Checkout Capsule
 
+[![PyPI version](https://img.shields.io/pypi/v/checkout-capsule)](https://pypi.org/project/checkout-capsule/)
+
 **Carry a Git checkout across an air gap in one file.** Checkout Capsule packages a commit, the Git history behind it, every recursively pinned submodule, and the Git LFS bytes used at those pins. It performs a fresh offline checkout before releasing the file.
 
 ## Quick install
