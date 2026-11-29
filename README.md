@@ -4,16 +4,16 @@
 
 ## Quick install
 
-[Download the v0.1.0 wheel](https://github.com/manav8498/checkout-capsule/releases/download/v0.1.0/checkout_capsule-0.1.0-py3-none-any.whl) · [Release notes](https://github.com/manav8498/checkout-capsule/releases/tag/v0.1.0)
-
 On macOS or Linux, use Python 3.11+ and Git 2.42+. Install Git LFS 3.x if your checkout uses LFS.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --no-deps https://github.com/manav8498/checkout-capsule/releases/download/v0.1.0/checkout_capsule-0.1.0-py3-none-any.whl
+pip install checkout-capsule
 checkout-capsule --version
 ```
+
+[Download the v0.1.0 wheel for offline installs](https://github.com/manav8498/checkout-capsule/releases/download/v0.1.0/checkout_capsule-0.1.0-py3-none-any.whl) · [Offline install steps](#offline-install) · [Release notes](https://github.com/manav8498/checkout-capsule/releases/tag/v0.1.0)
 
 ## Quick start
 
@@ -47,13 +47,9 @@ checkout-capsule pack project project.capsule
 
 For another commit or tag, use `--ref REF`. Prepare a local checkout at that pin when its submodules or LFS assets differ from your current checkout. For a shallow source with missing history, fetch the full history in the relevant repository before packing. A missing pin or LFS object is reported with its path and object ID.
 
-To install on a disconnected machine, transfer the published wheel with the capsule and install it with `pip --no-index`. You can also build the wheel on a connected machine.
+## Offline install
 
-```sh
-python3 -m pip wheel --no-deps --wheel-dir dist .
-```
-
-On the receiving machine, open a shell in the directory containing the copied wheel.
+Transfer the downloaded wheel with the capsule. On the receiving machine, open a shell in the directory containing the copied wheel.
 
 ```sh
 python3 -m venv .venv
@@ -61,7 +57,13 @@ python3 -m venv .venv
 python3 -m pip install --no-index ./checkout_capsule-0.1.0-py3-none-any.whl
 ```
 
-On a connected machine, `pip wheel` may download the build backend. The CLI has zero Python runtime dependencies. The receiving machine needs its own Git and, for LFS capsules, Git LFS binaries.
+The CLI has zero Python runtime dependencies. The receiving machine needs its own Git and, for LFS capsules, Git LFS binaries.
+
+To build a wheel from source on a connected machine, run the following command. The build may download the build backend.
+
+```sh
+python3 -m pip wheel --no-deps --wheel-dir dist .
+```
 
 ## Why Checkout Capsule
 
