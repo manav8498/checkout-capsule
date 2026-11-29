@@ -1,0 +1,38 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub release tag (for example, v0.1.0)
+        required: true
+        type: string
+      wheel_sha256:
+        description: SHA-256 of the tested release wheel
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download and verify the release wheel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          WHEEL_SHA256: ${{ inputs.wheel_sha256 }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! "$WHEEL_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Supply a vMAJOR.MINOR.PATCH tag and a lowercase SHA-256." >&2
+            exit 1
+          fi
+          wheel="checkout_capsule-${RELEASE_TAG#v}-py3-none-any.whl"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$wheel" --dir dist
+          printf '%s  dist/%s\n' "$WHEEL_SHA256" "$wheel" | sha256sum -c -
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
