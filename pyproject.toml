@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkout-capsule"
+version = "0.1.0"
+description = "Carry a Git commit, its pinned submodules, and LFS files in one verifiable offline capsule"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["git", "git-lfs", "submodules", "offline", "air-gap"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.scripts]
+checkout-capsule = "checkout_capsule.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
